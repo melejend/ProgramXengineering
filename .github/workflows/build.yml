@@ -1,0 +1,31 @@
+name: Build MP2026
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install GCC
+        uses: msys2/setup-msys2@v2
+        with:
+          install: mingw-w64-x86_64-gcc
+
+      - name: Compile
+        shell: msys2 {0}
+        run: |
+          gcc -std=c11 -O2 -Wall -Wextra -Wpedantic microwave_mp2026.c -o MP2026.exe
+
+      - name: Test
+        shell: msys2 {0}
+        run: ./MP2026.exe --test
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: MP2026-Windows
+          path: MP2026.exe
